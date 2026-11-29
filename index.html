@@ -727,9 +727,10 @@ const DEFAULT_SPHERES = [
   {id:'play', name:'Soul', hue:'pink', icon:'spark', items:[
     {id:'books',    text:'Книги и фильмы', note:'', every:2},
     {id:'fanfic',   text:'Фанфики', note:'Волной: один фанфик на неделю, потом 2 недели перерыв', every:21},
-    {id:'diy',      text:'DIY', note:'Любое своими руками', every:7},
+    {id:'diy',      text:'DIY', note:'Хобби руками: лепка из глины, стикеры', every:7},
     {id:'budapest', text:'Узнавать Будапешт', note:'Кафешки и места, чтобы было что показать гостям. Кроме парламента', every:7},
-    {id:'vibe',     text:'Вайбкодинг, Pinterest, комната', note:'Свои проекты и обустройство', every:4},
+    {id:'vibe',     text:'Вайбкодинг и Pinterest', note:'Свои проекты: календарь, дашборд фанфиков, конвертер', every:4},
+    {id:'room',     text:'Комната', note:'Табличка, большой плакат, декор на стену, деревянная доска, лесенка', every:7},
     {id:'culture',  text:'Кино, театр, выставки, кафе', note:'', every:7},
     {id:'puzzles',  text:'Судоку, кроссворды, Murdoku', note:'И другие игры для головы', every:4},
     {id:'journal',  text:'Дневник', note:'', every:3},
@@ -743,7 +744,7 @@ const SV = 2; // версия набора сфер: старые 8 сфер з�
 const DIR_ALIAS = {health:'body', city:'play', mind:'brain', music:'brain', craft:'play', social:'people', culture:'play', personal:'play'};
 const ITEM_TRACK = {yoga:['sport'], pilates:['sport','out'], walk:['walk','out'], tennis:['sport','out'], massage:['out'],
   learn:['learn'], articles:['read'], docs:['learn'], critical:['learn'], industry:['learn'], newmusic:['music'], english:['learn'],
-  books:['read'], fanfic:['read'], diy:['hobby'], budapest:['walk','out','newplace'], vibe:[], culture:['out','newplace'], puzzles:[], journal:[], tg:[],
+  books:['read'], fanfic:['read'], diy:['hobby'], room:['hobby'], budapest:['walk','out','newplace'], vibe:[], culture:['out','newplace'], puzzles:[], journal:[], tg:[],
   bars:['friends','out'], network:['friends','out'], club:['friends','read']};
 /* Анна работает из дома. Дела вне дома: студия, корт, массаж, прогулки, город, кино, бары, люди.
    У дела можно явно поставить out: 1/0 (галочка «Вне дома» в форме), иначе — по пункту сферы */
@@ -798,11 +799,9 @@ const EVENTS = [
   {id:'d1123-sud',  on:'2026-11-23',d:0,t:'20:00–20:30',title:'Судоку',note:'Одна головоломка',dir:'play',item:'puzzles'},
   {id:'d1123-diary',on:'2026-11-23',d:0,t:'20:30–21:30',title:'Дневник',dir:'play',item:'journal'},
   {id:'d1123-ff',   on:'2026-11-23',d:0,t:'21:30–23:00',title:'Фанфик недели',dir:'play',item:'fanfic',ff:1},
-  // 24.11 — свободное время, фильм, потом фанфик. Выпали прогулка, новая музыка (они есть в другие дни)
-  // и «Музыкальная индустрия» — единственная на неделе, поэтому она переехала на субботу 28.11 вместо книги
+  // 24.11 — свободное время, фильм, потом фанфик. Выпали прогулка, новая музыка и «Музыкальная индустрия»
   {id:'d1124-free', on:'2026-11-24',d:1,t:'17:00–18:30',title:'Свободное время',note:'Без плана: чай с соседкой, звонок маме',dir:'free'},
   {id:'d1124-film', on:'2026-11-24',d:1,t:'18:30–20:30',title:'Фильм',dir:'play',item:'books'},
-  {id:'d1128-mb',   on:'2026-11-28',d:5,t:'16:00–17:30',title:'Музыкальная индустрия',dir:'brain',item:'industry',mb:1},
 
   // Вт · Brain
   {id:'tu-bf',   d:1,t:'07:00–07:20',title:'Завтрак',dir:'meal'},
@@ -986,9 +985,11 @@ const START_ISO = iso(START);
 const fromIso = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); };
 const daysBetween = (a, b) => Math.round((fromIso(b) - fromIso(a)) / DAY_MS);
 const FF_EVERY = 3;   // фанфик волной: 1 неделя с фанфиком, потом 2 без
+const FF_WEEKS = {'week-2026-W49': true};   // 30.11–6.12: дочитать фанфик, каждый день 21:45–23:00
 function isFF(mon){
   const w = D(weekKey(mon));
   if (typeof w.ff === 'boolean') return w.ff;
+  if (weekKey(mon) in FF_WEEKS) return FF_WEEKS[weekKey(mon)];
   const i = weekIdx(mon); return i >= 0 && i % FF_EVERY === 0;
 }
 const mbIdx = mon => Math.max(0, weekIdx(mon)) % 4;
@@ -1116,6 +1117,15 @@ function migratePlan(){
     if (pl && pl.name === 'Play'){ pl.name = 'Soul'; ch = true; }
     const fic = pl && pl.items.find(x => x.id === 'fanfic');   // фанфики волной: норма раз в 3 недели
     if (fic && fic.every === 4){ fic.every = 21; if (!fic.note) fic.note = 'Волной: один фанфик на неделю, потом 2 недели перерыв'; ch = true; }
+    // 29.11: комната — отдельный пункт Soul (табличка, плакат, декор, доска, лесенка), DIY — лепка и стикеры
+    const def = DEFAULT_SPHERES.find(x => x.id === 'play').items, vibe = pl && pl.items.find(x => x.id === 'vibe');
+    if (pl && !pl.items.some(x => x.id === 'room')){
+      const r = def.find(x => x.id === 'room'), at = vibe ? pl.items.indexOf(vibe) + 1 : pl.items.length;
+      pl.items.splice(at, 0, {id:r.id, text:r.text, note:r.note, every:r.every, dates:[]}); ch = true;
+      if (vibe && vibe.text === 'Вайбкодинг, Pinterest, комната'){ const v = def.find(x => x.id === 'vibe'); vibe.text = v.text; vibe.note = v.note; }
+      const diy = pl.items.find(x => x.id === 'diy');
+      if (diy && diy.note === 'Любое своими руками') diy.note = def.find(x => x.id === 'diy').note;
+    }
     if (ch) save('plan');
     return;
   }
@@ -1175,13 +1185,140 @@ function mergeEv(base, ed){
 // План на конкретный день: дела с полем on стоят только в эту дату, а эти дела базовой недели в неё убираются
 const DAY_SKIP = {
   '2026-11-23': ['mo-walk', 'mo-pil-x', 'mo-din', 'mo-ffdiary', 'mo-eng-x', 'mo-ff'],
-  '2026-11-24': ['tu-walk', 'tu-din', 'tu-mb', 'tu-music'],
-  '2026-11-28': ['sa-ten-x']
+  '2026-11-24': ['tu-walk', 'tu-din', 'tu-mb', 'tu-music']
 };
+/* План целого дня по дате (Анна присылает, как прошёл день или что будет): в эту дату показывается только он,
+   базовая неделя — нет. Строка: [время, название, сфера, пункт, доп. поля]. Еда — 'meal', свободное время — 'free' */
+const DAY_PLAN = {
+  // 25–29.11 — как прошли дни на самом деле
+  '2026-11-25': [
+    ['07:00–07:40', 'Йога', 'body', 'yoga', {note:'Дома'}],
+    ['07:40–08:00', 'Завтрак', 'meal'],
+    ['12:00–13:00', 'Обед', 'meal'],
+    ['17:00–18:00', 'Книга', 'play', 'books'],
+    ['18:00–20:00', 'ТЦ', 'none', '', {out:1}],
+    ['20:00–22:30', 'Свободное время', 'free', '', {note:'Разговор с мамой'}]],
+  '2026-11-26': [
+    ['07:00–07:20', 'Завтрак', 'meal'],
+    ['07:20–08:00', 'Критическое мышление', 'brain', 'critical', {note:'Разобрать один аргумент из новостей'}],
+    ['12:00–13:00', 'Обед', 'meal'],
+    ['16:00–17:00', 'Отдых', 'free'],
+    ['17:00–18:00', 'Дневной сон', 'free'],
+    ['18:00–20:00', 'Свободное время', 'free'],
+    ['20:00–20:20', 'Ужин', 'meal'],
+    ['20:20–22:10', 'Фанфик недели', 'play', 'fanfic', {ff:1}],
+    ['22:10–22:30', 'Выйти на улицу', 'body', 'walk', {note:'20 минут'}]],
+  '2026-11-27': [
+    ['07:00–07:40', 'Йога', 'body', 'yoga', {note:'Дома'}],
+    ['07:40–08:00', 'Завтрак', 'meal'],
+    ['08:00–11:30', 'Сериал «Друзья»', 'play', 'books'],
+    ['14:00–18:00', 'Шопинг', 'none', '', {out:1}],
+    ['18:00–22:30', 'Сериал', 'play', 'books']],
+  '2026-11-28': [
+    ['11:30–12:00', 'Завтрак', 'meal'],
+    ['12:30–17:00', 'Прогулка по Будапешту', 'play', 'budapest', {note:'Винтажка'}],
+    ['17:00–19:00', 'Итальянский ресторан', 'play', 'culture'],
+    ['19:30–21:00', 'Фильм «Clashing Through the Snow»', 'play', 'books'],
+    ['21:00–22:30', 'Свободное время', 'free']],
+  '2026-11-29': [
+    ['12:00–13:00', 'Завтрак вне дома', 'play', 'culture'],
+    ['13:00–14:00', 'Свободное время', 'free'],
+    ['14:00–17:00', 'Работа над календарём', 'play', 'vibe'],
+    ['17:00–18:00', 'Продумать меню на неделю', 'none'],
+    ['18:00–19:00', 'Закупки', 'none', '', {out:1}],
+    ['19:00–20:00', 'Свободное время', 'free'],
+    ['20:00–22:30', 'Пицца и фильм «Upgraded»', 'play', 'books']],
+
+  // 30.11–6.12 — дочитать фанфик (каждый день 21:45–23:00), книга каждый день по часу, йога пн/ср/пт,
+  // лепка, стикеры по 40 минут, комната, Pinterest, календарь, дашборд фанфиков, конвертер форинтов
+  '2026-11-30': [
+    ['07:00–07:40', 'Йога', 'body', 'yoga', {note:'Дома'}],
+    ['07:40–08:00', 'Завтрак', 'meal'],
+    ['12:00–13:00', 'Обед', 'meal'],
+    ['17:00–17:40', 'Прогулка без цели', 'body', 'walk', {note:'Подкаст в наушниках'}],
+    ['17:40–18:00', 'Ужин', 'meal'],
+    ['18:00–20:00', 'Лепка из глины', 'play', 'diy', {note:'Хобби руками'}],
+    ['20:00–21:00', 'Книга', 'play', 'books'],
+    ['21:00–21:45', 'Дневник', 'play', 'journal'],
+    ['21:45–23:00', 'Фанфик недели', 'play', 'fanfic', {ff:1, note:'Дочитать'}]],
+  '2026-12-01': [
+    ['07:00–07:20', 'Завтрак', 'meal'],
+    ['07:20–08:00', 'Статья за кофе', 'brain', 'articles', {note:'Интересное, а не лента'}],
+    ['12:00–13:00', 'Обед', 'meal'],
+    ['17:00–17:45', 'Прогулка без цели', 'body', 'walk', {note:'Музыка в наушниках'}],
+    ['17:45–18:05', 'Ужин', 'meal'],
+    ['18:05–19:15', 'Музыкальная индустрия', 'brain', 'industry', {mb:1}],
+    ['19:15–20:00', 'Новая музыка', 'brain', 'newmusic', {note:'3 маленьких артиста и 1 легенда'}],
+    ['20:00–21:00', 'Книга', 'play', 'books'],
+    ['21:00–21:45', 'Почистить Pinterest', 'play', 'vibe'],
+    ['21:45–23:00', 'Фанфик недели', 'play', 'fanfic', {ff:1, note:'Дочитать'}]],
+  '2026-12-02': [
+    ['07:00–07:40', 'Йога', 'body', 'yoga', {note:'Дома'}],
+    ['07:40–08:00', 'Завтрак', 'meal'],
+    ['12:00–13:00', 'Обед', 'meal'],
+    ['17:00–18:30', 'Новое кафе в Будапеште', 'play', 'budapest', {note:'Место, которое покажешь гостям'}],
+    ['18:30–18:50', 'Ужин', 'meal'],
+    ['18:50–19:35', 'Саморазвитие', 'brain', 'learn', {topic:1}],
+    ['19:35–20:35', 'Книга', 'play', 'books'],
+    ['20:35–21:15', 'Стикеры', 'play', 'diy', {note:'40 минут за раз'}],
+    ['21:15–21:45', 'Судоку', 'play', 'puzzles', {note:'Одна головоломка'}],
+    ['21:45–23:00', 'Фанфик недели', 'play', 'fanfic', {ff:1, note:'Дочитать'}]],
+  '2026-12-03': [
+    ['07:00–07:20', 'Завтрак', 'meal'],
+    ['07:20–08:00', 'Критическое мышление', 'brain', 'critical', {note:'Разобрать один аргумент из новостей'}],
+    ['12:00–13:00', 'Обед', 'meal'],
+    ['17:00–18:00', 'Книга', 'play', 'books'],
+    ['18:00–18:20', 'Ужин', 'meal'],
+    ['18:20–20:30', 'Нетворкинг', 'people', 'network', {note:'Митап, новые знакомства'}],
+    ['20:30–21:00', 'Прогулка домой', 'body', 'walk', {note:'Подкаст в наушниках'}],
+    ['21:00–21:45', 'Дневник', 'play', 'journal'],
+    ['21:45–23:00', 'Фанфик недели', 'play', 'fanfic', {ff:1, note:'Дочитать'}]],
+  '2026-12-04': [
+    ['07:00–07:40', 'Йога', 'body', 'yoga', {note:'Дома'}],
+    ['07:40–08:00', 'Завтрак', 'meal'],
+    ['12:00–13:00', 'Обед', 'meal'],
+    ['17:00–18:00', 'Книга', 'play', 'books'],
+    ['18:00–18:20', 'Ужин', 'meal'],
+    ['18:20–20:30', 'Кино', 'play', 'culture', {note:'Премьера недели'}],
+    ['20:30–21:00', 'Прогулка домой', 'body', 'walk', {note:'Подкаст в наушниках'}],
+    ['21:00–21:45', 'Стикеры', 'play', 'diy', {note:'40 минут за раз'}],
+    ['21:45–23:00', 'Фанфик недели', 'play', 'fanfic', {ff:1, note:'Дочитать'}]],
+  '2026-12-05': [
+    ['09:00–09:20', 'Завтрак', 'meal'],
+    ['09:20–10:00', 'Журнал за кофе', 'brain', 'articles', {note:'Длинная статья, а не лента'}],
+    ['10:00–11:00', 'Английский', 'brain', 'english', {note:'Занятие с преподавателем'}],
+    ['11:00–12:00', 'Дашборд с фанфиками', 'play', 'vibe', {note:'Доработать'}],
+    ['12:00–12:20', 'Обед', 'meal'],
+    ['12:20–15:00', 'Будапешт для гостей', 'play', 'budapest', {note:'Место, которое покажешь друзьям. Кроме парламента'}],
+    ['15:00–17:00', 'Работа над календарём', 'play', 'vibe'],
+    ['17:00–18:00', 'Книга', 'play', 'books'],
+    ['18:00–18:20', 'Ужин', 'meal'],
+    ['18:20–19:20', 'Комната: табличка', 'play', 'room'],
+    ['19:20–21:00', 'Фильм дома', 'play', 'books'],
+    ['21:00–21:45', 'Дневник', 'play', 'journal'],
+    ['21:45–23:00', 'Фанфик недели', 'play', 'fanfic', {ff:1, note:'Дочитать'}]],
+  '2026-12-06': [
+    ['09:00–09:20', 'Завтрак', 'meal'],
+    ['09:20–12:00', 'Margaret Island', 'body', 'walk', {note:'Длинная прогулка'}],
+    ['12:00–12:20', 'Обед', 'meal'],
+    ['12:20–13:20', 'Конвертер форинтов', 'play', 'vibe', {note:'Навайбкодить: форинты в гривны и евро'}],
+    ['13:20–14:20', 'Пост в ТГ-канал', 'play', 'tg', {note:'Отзыв на книгу недели'}],
+    ['14:20–15:20', 'Книга', 'play', 'books'],
+    ['15:20–16:00', 'Стикеры', 'play', 'diy', {note:'40 минут за раз'}],
+    ['16:00–17:00', 'Массаж', 'body', 'massage'],
+    ['17:00–18:00', 'Комната: большой плакат', 'play', 'room'],
+    ['18:00–18:20', 'Ужин', 'meal'],
+    ['18:20–19:20', 'Документалка', 'brain', 'docs', {note:'По теме недели'}],
+    ['19:20–21:00', 'Свободное время', 'free', '', {note:'Без плана'}],
+    ['21:00–21:45', 'Дневник', 'play', 'journal'],
+    ['21:45–23:00', 'Фанфик недели', 'play', 'fanfic', {ff:1, note:'Дочитать'}]]
+};
+for (const [date, list] of Object.entries(DAY_PLAN)) for (const [t, title, dir, item, x] of list)
+  EVENTS.push({id:`p${date.slice(5).replace('-', '')}-${t.slice(0, 5).replace(':', '')}`, on:date, d:(fromIso(date).getDay() + 6) % 7, t, title, dir, ...(item ? {item} : {}), ...(x || {})});
 function occurs(e, mon){
   const date = addDays(mon, e.d);
   if (e.on) return iso(date) === e.on;
-  if ((DAY_SKIP[iso(date)] || []).includes(e.id)) return false;
+  if (DAY_PLAN[iso(date)] || (DAY_SKIP[iso(date)] || []).includes(e.id)) return false;
   if (e.from && iso(date) < e.from) return false;
   const f = e.freq || 'w'; if (f === 'w') return true;
   if (f === '2w') return isoWeek(mon).w % 2 === (e.par || 0);
@@ -1318,7 +1455,7 @@ function card(ev, wk, w, mon, wide, pos){
   let tag = ev.tag || '', note = ev.note || '';
   if (ev.mb){ const i = mbIdx(mon); tag = `Неделя ${i+1} из 4`; note = `${MB[i][0]}: ${MB[i][1]}`; }
   if (ev.topic){ tag = 'Тема недели'; note = TOPICS[topicIdx(mon)]; }
-  if (ev.item === 'fanfic' && ev.ff === 1) note = D(wk).ffTitle || 'Выбери фанфик на неделю';
+  if (ev.item === 'fanfic' && ev.ff === 1) note = D(wk).ffTitle || ev.note || 'Выбери фанфик на неделю';
   if (ev.hobby){ const hb = HOBBIES.find(x => x.k === D('plan').hobby); note = hb ? hb.t : 'Хобби месяца ещё не выбрано'; }
   const t = esc(ev.title), ids = `data-id="${ev.id}" data-wk="${wk}"`;
   // в календаре-шкале размер карточки = длительность: xs — строка, s — название и время, m — полная карточка
@@ -1463,7 +1600,7 @@ function vWeek(){
     const lay = lanesOf(items);
     let inner = we
       ? [...Array(16)].map((_, i) => `<i class="hl" style="top:${pWE((7 + i) * 60)}%"></i>`).join('') +
-        `<div class="bg-rest" style="top:0;height:calc(${pWE(WKND_FROM)}% - 3px)">${icon('sun')}<span>Утро без будильника</span></div>`
+        `<div class="bg-rest" style="top:0;height:calc(${pWE(Math.max(WKND_FROM, ...items.map(e => evRange(e)[0])))}% - 3px)">${icon('sun')}<span>Утро без будильника</span></div>`
       : WD_TICKS.map(hr => `<i class="hl" style="top:${yWD(hr * 60)}px"></i>`).join('') +
         workBlocks(evs.filter(e => e.d === d)).map(([a, b]) => `<div class="bg-work" style="top:${yWD(a)}px;height:${yWD(b) - yWD(a) - 3}px">${icon('laptop')}<span>Work · ${hm(a)}–${hm(b)}</span></div>`).join('');
     inner += items.map(e => block(e, wk, w, mon, lay)).join('');
