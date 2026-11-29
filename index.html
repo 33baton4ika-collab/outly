@@ -129,7 +129,7 @@ h1{margin:0;font-size:clamp(30px,3.6vw,46px);font-weight:500;letter-spacing:-.04
 .seg a.on{background:var(--invert-bg);color:var(--invert-fg)}
 
 /* ---------- week grid ---------- */
-.wk{display:grid;grid-template-columns:62px repeat(7,minmax(0,1fr));gap:10px}
+.wk{display:grid;grid-template-columns:62px repeat(5,minmax(0,1fr)) repeat(2,minmax(0,1.3fr));gap:10px}   /* выходные шире: дел в них больше */
 .wk-corner{display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--muted);font-size:10.5px;text-transform:uppercase;letter-spacing:.06em}
 .wk-corner b{font-size:15px;color:var(--ink);font-weight:500;letter-spacing:0;font-variant-numeric:tabular-nums}
 .wk-head{background:var(--raise);border-radius:14px;padding:8px 8px 8px 12px;display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0}
@@ -216,9 +216,16 @@ h1{margin:0;font-size:clamp(30px,3.6vw,46px);font-weight:500;letter-spacing:-.04
 .tg-col .ev,.tg-col .meal--blk{position:absolute;z-index:1}
 .tg-col .ev{padding:8px 9px;gap:2px;border-radius:12px;overflow:hidden}
 .tg-col .ev.ev--s,.tg-col .ev.ev--xs{padding:5px 8px;border-radius:10px;justify-content:center}
+.tg-col .ev.ev--s{justify-content:flex-start;padding-top:7px}
 .ev-row{display:flex;align-items:center;gap:6px;min-width:0}
-.ev-row .ev-title{flex:1;min-width:0;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ev-row .ev-title button{white-space:nowrap}
+.ev-row .ev-title{flex:1;min-width:0;font-size:12.5px;white-space:nowrap;overflow:hidden}
+.ev-row .ev-title button{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ev--s .ev-row{align-items:flex-start}
+.ev--s .ev-row .ev-title button{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.ev--notime .ev-time{display:none}
+.tg-col .ev--xs .ev-time-in{display:none}   /* узкие колонки на компьютере: название важнее, время — при наведении */
+.tg-col .ev-title{overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto}
+.tg-col .ev--m .ev-title button,.tg-col .ev--m .ev-note{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .ev--s .ev-time{margin:0;font-size:11px}
 .ev-time-in{flex:none;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
 .ev.is-fill .ev-time-in{color:var(--on-accent);opacity:.72}
@@ -551,6 +558,8 @@ h1{margin:0;font-size:clamp(30px,3.6vw,46px);font-weight:500;letter-spacing:-.04
   .ev-title{font-size:15px}
   .ev-note,.ev-time{font-size:12.5px}
   .meal{font-size:13px;padding:9px 14px}
+  .tg-col .ev--xs .ev-time-in{display:inline}
+  .tg-col.we .ev--notime .ev-time{display:block}   /* на телефоне выходной выше, время помещается */
 }
 @media (max-width:700px){
   .grid2,.grid3,.two{grid-template-columns:minmax(0,1fr)}
@@ -674,7 +683,7 @@ const MONTHS_SHORT = ['янв','фев','мар','апр','мая','июн','и�
 const THEMES = ['Body','Brain','Explore','People + DIY','Night out','Budapest day','Reset day'];
 const themeOf = (d, mon) => (iso(addDays(mon, d)) < PAID_FROM && PRE_THEMES[d]) || THEMES[d];
 const WORK_FROM = 8*60, WORK_TO = 17*60, SLEEP_AT = 23*60;
-const DAY_FROM = 7*60, DAY_TO = 22*60 + 30, WKND_FROM = 9*60;   // видимый день: 07:00–22:30 (в 22:30 отбой)
+const DAY_FROM = 7*60, DAY_TO = 22*60 + 30, WKND_FROM = 10*60;   // выходные: подъём в 10, дела с 12 (решение Анны)   // видимый день: 07:00–22:30 (в 22:30 отбой)
 
 const IC = {
   week:'<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
@@ -786,7 +795,7 @@ const EVENTS = [
   {id:'mo-doc',  d:0,t:'19:05–20:00',title:'Документалка',dir:'brain',item:'docs',topic:1,ff:0},
   {id:'mo-ffdiary',d:0,t:'19:05–20:00',title:'Дневник',dir:'play',item:'journal',ff:1},
   {id:'mo-eng',  d:0,t:'20:00–21:00',title:'Английский',note:'Занятие с преподавателем',dir:'brain',item:'english',from:PAID_FROM},
-  {id:'mo-eng-x',d:0,t:'20:00–21:00',title:'Английский сам',note:'Сериал на английском с субтитрами',dir:'brain',item:'english',alt:'mo-eng'},
+  {id:'mo-eng-x',d:0,t:'20:00–21:00',title:'Английский сам',note:'F.R.I.E.N.D.S. на английском с субтитрами',dir:'brain',item:'english',alt:'mo-eng'},
   {id:'mo-book', d:0,t:'21:00–21:45',title:'Книга',dir:'play',item:'books',ff:0},
   {id:'mo-diary',d:0,t:'21:45–22:30',title:'Дневник',dir:'play',item:'journal',ff:0},
   {id:'mo-ff',   d:0,t:'21:00–22:30',title:'Фанфик недели',dir:'play',item:'fanfic',ff:1},
@@ -819,7 +828,7 @@ const EVENTS = [
   {id:'we-yoga', d:2,t:'07:00–07:40',title:'Йога',note:'Дома',dir:'body',item:'yoga',keep:1},
   {id:'we-bf',   d:2,t:'07:40–08:00',title:'Завтрак',dir:'meal'},
   {id:'we-lunch',d:2,t:'12:00–13:00',title:'Обед',dir:'meal'},
-  {id:'we-bud',  d:2,t:'17:00–18:30',title:'Новое кафе в Будапеште',note:'Место, которое покажешь гостям',dir:'play',item:'budapest',from:PAID_FROM},
+  {id:'we-bud',  d:2,t:'17:00–18:30',title:'Новое кафе в Будапеште',note:'Место, которое покажешь гостям',dir:'play',item:'budapest',from:PAID_FROM,off:1},
   {id:'we-bud-x',d:2,t:'17:00–18:30',title:'Новый район',note:'Прогулка: запомнить места, которые покажешь гостям',dir:'play',item:'budapest',alt:'we-bud'},
   {id:'we-din',  d:2,t:'18:30–18:50',title:'Ужин',dir:'meal'},
   {id:'we-learn',d:2,t:'18:50–20:00',title:'Саморазвитие',dir:'brain',item:'learn',topic:1,ff:0},
@@ -831,13 +840,13 @@ const EVENTS = [
 
   // Чт · People + DIY
   {id:'th-bf',   d:3,t:'07:00–07:20',title:'Завтрак',dir:'meal'},
-  {id:'th-crit', d:3,t:'07:20–08:00',title:'Критическое мышление',note:'Разобрать один аргумент из новостей',dir:'brain',item:'critical'},
+  {id:'th-art',  d:3,t:'07:20–08:00',title:'Статья за кофе',note:'Интересное, а не лента',dir:'brain',item:'articles'},
   {id:'th-lunch',d:3,t:'12:00–13:00',title:'Обед',dir:'meal'},
   {id:'th-walk', d:3,t:'17:00–18:00',title:'Прогулка без цели',note:'Подкаст в наушниках',dir:'body',item:'walk'},
   {id:'th-din',  d:3,t:'18:00–18:20',title:'Ужин',dir:'meal'},
-  {id:'th-net',  d:3,t:'18:20–20:30',title:'Нетворкинг',note:'Митап, новые знакомства',dir:'people',item:'network',from:PAID_FROM},
-  {id:'th-net-x1',d:3,t:'18:20–19:30',title:'Документалка',note:'По теме недели',dir:'brain',item:'docs',alt:'th-net'},
-  {id:'th-net-x2',d:3,t:'19:30–20:30',title:'Английский сам',note:'Подкаст на английском',dir:'brain',item:'english',alt:'th-net'},
+  {id:'th-crit', d:3,t:'18:20–19:30',title:'Критическое мышление',note:'Разобрать один аргумент из новостей',dir:'brain',item:'critical'},  // минимум 1 ч 10 мин
+  {id:'th-net',  d:3,t:'18:20–20:30',title:'Нетворкинг',note:'Митап, новые знакомства',dir:'people',item:'network',from:PAID_FROM,off:1},
+  {id:'th-eng',  d:3,t:'19:30–20:30',title:'Английский сам',note:'Подкаст на английском',dir:'brain',item:'english'},
   {id:'th-diy',  d:3,t:'20:30–21:45',title:'DIY: хобби месяца',dir:'play',item:'diy',hobby:1,from:PAID_FROM},
   {id:'th-diy-x',d:3,t:'20:30–21:45',title:'Книга',dir:'play',item:'books',alt:'th-diy'},
   {id:'th-diary',d:3,t:'21:45–22:30',title:'Дневник',dir:'play',item:'journal'},
@@ -848,37 +857,36 @@ const EVENTS = [
   {id:'fr-lunch',d:4,t:'12:00–13:00',title:'Обед',dir:'meal'},
   {id:'fr-walk', d:4,t:'17:00–18:00',title:'Прогулка вдоль Дуная',dir:'body',item:'walk'},
   {id:'fr-din',  d:4,t:'18:00–18:20',title:'Ужин',dir:'meal'},
-  {id:'fr-film', d:4,t:'18:20–20:30',title:'Кино',note:'Премьера недели',dir:'play',item:'culture',from:PAID_FROM},
+  {id:'fr-film', d:4,t:'18:20–20:30',title:'Кино',note:'Премьера недели',dir:'play',item:'culture',from:PAID_FROM,off:1},
   {id:'fr-film-x',d:4,t:'18:20–20:30',title:'Фильм дома',note:'Из своего списка фильмов',dir:'play',item:'books',alt:'fr-film'},
   {id:'fr-bar',  d:4,t:'20:30–22:30',title:'Бар',note:'С подругой',dir:'people',item:'bars',from:PAID_FROM},
   {id:'fr-bar-x',d:4,t:'20:30–22:30',title:'Книга',note:'Уютный вечер',dir:'play',item:'books',alt:'fr-bar'},
 
   // Сб · Budapest day
-  {id:'sa-bf',   d:5,t:'09:00–09:20',title:'Завтрак',dir:'meal'},
-  {id:'sa-art',  d:5,t:'09:20–10:00',title:'Журнал за кофе',note:'Длинная статья, а не лента',dir:'brain',item:'articles'},
-  {id:'sa-eng',  d:5,t:'10:00–11:00',title:'Английский',note:'Занятие с преподавателем',dir:'brain',item:'english',from:PAID_FROM},
-  {id:'sa-eng-x',d:5,t:'10:00–11:00',title:'Английский сам',note:'Подкаст на английском',dir:'brain',item:'english',alt:'sa-eng'},
-  {id:'sa-music',d:5,t:'11:00–12:00',title:'Новая музыка',note:'Плейлист новых артистов недели',dir:'brain',item:'newmusic'},
-  {id:'sa-lunch',d:5,t:'12:00–12:20',title:'Обед',note:'в новом кафе',noteFrom:PAID_FROM,dir:'meal'},
-  {id:'sa-bud',  d:5,t:'12:20–16:00',title:'Будапешт для гостей',note:'Место, которое покажешь друзьям. Кроме парламента',tag:'Budapest day',dir:'play',item:'budapest'},
-  {id:'sa-ten',  d:5,t:'16:00–17:30',title:'Теннис',note:'На корте',dir:'body',item:'tennis',freq:'2w',par:0,from:PAID_FROM},
-  {id:'sa-ten-x',d:5,t:'16:00–17:30',title:'Книга',note:'После прогулки, дома',dir:'play',item:'books',alt:'sa-ten'},
-  {id:'sa-puz',  d:5,t:'17:30–18:30',title:'Murdoku',note:'Одна головоломка',dir:'play',item:'puzzles'},
-  {id:'sa-din',  d:5,t:'18:30–18:50',title:'Ужин',dir:'meal'},
-  {id:'sa-room', d:5,t:'18:50–20:45',title:'Pinterest и комната',note:'Идеи и обустройство уголка',dir:'play',item:'vibe'},
+  {id:'sa-bf',   d:5,t:'10:00–10:20',title:'Завтрак',dir:'meal'},
+  {id:'sa-free', d:5,t:'10:20–12:00',title:'Свободное время',note:'Утро без дел',dir:'free'},
+  {id:'sa-eng',  d:5,t:'12:00–13:00',title:'Английский',note:'Занятие с преподавателем',dir:'brain',item:'english',from:PAID_FROM},
+  {id:'sa-eng-x',d:5,t:'12:00–13:00',title:'Английский сам',note:'Подкаст на английском',dir:'brain',item:'english',alt:'sa-eng'},
+  {id:'sa-lunch',d:5,t:'13:00–13:20',title:'Обед',dir:'meal'},
+  {id:'sa-bud',  d:5,t:'13:20–16:30',title:'Будапешт для гостей',note:'Место, которое покажешь друзьям. Кроме парламента',tag:'Budapest day',dir:'play',item:'budapest'},
+  {id:'sa-ten',  d:5,t:'16:30–18:00',title:'Теннис',note:'На корте',dir:'body',item:'tennis',freq:'2w',par:0,from:PAID_FROM},
+  {id:'sa-ten-x',d:5,t:'16:30–18:00',title:'Книга',note:'После прогулки, дома',dir:'play',item:'books',alt:'sa-ten'},
+  {id:'sa-din',  d:5,t:'18:00–18:20',title:'Ужин',dir:'meal'},
+  {id:'sa-puz',  d:5,t:'18:20–19:00',title:'Murdoku',note:'Одна головоломка',dir:'play',item:'puzzles'},
+  {id:'sa-room', d:5,t:'19:00–20:45',title:'Комната',note:'По одной вещи: табличка, плакат, декор на стену, доска, лесенка',dir:'play',item:'room'},
   {id:'sa-film', d:5,t:'20:45–22:30',title:'Фильм дома',dir:'play',item:'books'},
 
   // Вс · Reset day
-  {id:'su-bf',   d:6,t:'09:00–09:20',title:'Завтрак',dir:'meal'},
-  {id:'su-walk', d:6,t:'09:20–12:00',title:'Margaret Island',note:'Длинная прогулка',tag:'Reset day',dir:'body',item:'walk'},
-  {id:'su-lunch',d:6,t:'12:00–12:20',title:'Обед',dir:'meal'},
-  {id:'su-doc',  d:6,t:'12:20–13:30',title:'Документалка',note:'По теме недели',dir:'brain',item:'docs'},
-  {id:'su-tg',   d:6,t:'13:30–14:30',title:'Пост в ТГ-канал',note:'Отзыв на книгу недели',dir:'play',item:'tg'},
-  {id:'su-book', d:6,t:'14:30–16:00',title:'Книга',dir:'play',item:'books'},
-  {id:'su-mass', d:6,t:'16:00–17:00',title:'Массаж',dir:'body',item:'massage',freq:'m1',from:PAID_FROM},
-  {id:'su-mass-x',d:6,t:'16:00–17:00',title:'Новая музыка: легенды',note:'Один альбом легенды целиком',dir:'brain',item:'newmusic',alt:'su-mass'},
-  {id:'su-club', d:6,t:'17:00–18:30',title:'Читательский клуб',dir:'people',item:'club',freq:'m4',from:PAID_FROM},
-  {id:'su-club-x',d:6,t:'17:00–18:30',title:'Саморазвитие',dir:'brain',item:'learn',topic:1,alt:'su-club'},
+  {id:'su-bf',   d:6,t:'10:00–10:20',title:'Завтрак',dir:'meal'},
+  {id:'su-free', d:6,t:'10:20–12:00',title:'Свободное время',note:'Утро без дел',dir:'free'},
+  {id:'su-walk', d:6,t:'12:00–14:00',title:'Margaret Island',note:'Длинная прогулка',tag:'Reset day',dir:'body',item:'walk'},
+  {id:'su-lunch',d:6,t:'14:00–14:20',title:'Обед',dir:'meal'},
+  {id:'su-doc',  d:6,t:'14:20–15:20',title:'Документалка',note:'По теме недели',dir:'brain',item:'docs'},
+  {id:'su-tg',   d:6,t:'15:20–16:20',title:'Пост в ТГ-канал',note:'Отзыв на книгу недели',dir:'play',item:'tg'},
+  {id:'su-mass', d:6,t:'16:20–17:20',title:'Массаж',dir:'body',item:'massage',freq:'m1',from:PAID_FROM,off:1},
+  {id:'su-mass-x',d:6,t:'16:20–17:20',title:'Новая музыка: легенды',note:'Один альбом легенды целиком',dir:'brain',item:'newmusic',alt:'su-mass'},
+  {id:'su-club', d:6,t:'17:20–18:30',title:'Читательский клуб',dir:'people',item:'club',freq:'m4',from:PAID_FROM},
+  {id:'su-club-x',d:6,t:'17:20–18:30',title:'Саморазвитие',dir:'brain',item:'learn',topic:1,alt:'su-club'},
   {id:'su-din',  d:6,t:'18:30–18:50',title:'Ужин',dir:'meal'},
   {id:'su-puz',  d:6,t:'18:50–20:00',title:'Судоку и кроссворд',dir:'play',item:'puzzles',ff:0},
   {id:'su-film', d:6,t:'20:00–21:45',title:'Фильм дома',dir:'play',item:'books',ff:0},
@@ -986,6 +994,8 @@ const fromIso = s => { const [y,m,d] = s.split('-').map(Number); return new Date
 const daysBetween = (a, b) => Math.round((fromIso(b) - fromIso(a)) / DAY_MS);
 const FF_EVERY = 3;   // фанфик волной: 1 неделя с фанфиком, потом 2 без
 const FF_WEEKS = {'week-2026-W49': true};   // 30.11–6.12: дочитать фанфик, каждый день 21:45–23:00
+// название фанфика: своё у недели, иначе — с прошлой недели, если она тоже была фанфик-неделей (дочитывает тот же)
+function ffTitleOf(mon){ const own = D(weekKey(mon)).ffTitle; if (own) return own; const prev = addDays(mon, -7); return isFF(prev) ? (D(weekKey(prev)).ffTitle || '') : ''; }
 function isFF(mon){
   const w = D(weekKey(mon));
   if (typeof w.ff === 'boolean') return w.ff;
@@ -1082,7 +1092,7 @@ function flush(name){
 }
 function syncSubs(){
   if (store.mode !== 'db') return;
-  const want = new Set(['plan', todayWeek(), weekKey(curMonday())]);
+  const want = new Set(['plan', todayWeek(), weekKey(curMonday()), weekKey(addDays(curMonday(), -7)), weekKey(addDays(mondayOf(S.now), -7))]);   // прошлая неделя — для названия фанфика
   for (const n of Object.keys(store.subs)) if (!want.has(n)){ store.subs[n](); delete store.subs[n]; }
   for (const n of want){
     if (store.subs[n]) continue;
@@ -1200,7 +1210,7 @@ const DAY_PLAN = {
     ['20:00–22:30', 'Свободное время', 'free', '', {note:'Разговор с мамой'}]],
   '2026-11-26': [
     ['07:00–07:20', 'Завтрак', 'meal'],
-    ['07:20–08:00', 'Критическое мышление', 'brain', 'critical', {note:'Разобрать один аргумент из новостей'}],
+    ['07:20–08:00', 'Статья за кофе', 'brain', 'articles', {note:'Интересное, а не лента'}],
     ['12:00–13:00', 'Обед', 'meal'],
     ['16:00–17:00', 'Отдых', 'free'],
     ['17:00–18:00', 'Дневной сон', 'free'],
@@ -1211,9 +1221,9 @@ const DAY_PLAN = {
   '2026-11-27': [
     ['07:00–07:40', 'Йога', 'body', 'yoga', {note:'Дома'}],
     ['07:40–08:00', 'Завтрак', 'meal'],
-    ['08:00–11:30', 'Сериал «Друзья»', 'play', 'books'],
+    ['08:00–11:30', 'F.R.I.E.N.D.S.', 'play', 'books'],
     ['14:00–18:00', 'Шопинг', 'none', '', {out:1}],
-    ['18:00–22:30', 'Сериал', 'play', 'books']],
+    ['18:00–22:30', 'F.R.I.E.N.D.S.', 'play', 'books']],
   '2026-11-28': [
     ['11:30–12:00', 'Завтрак', 'meal'],
     ['12:30–17:00', 'Прогулка по Будапешту', 'play', 'budapest', {note:'Винтажка'}],
@@ -1229,48 +1239,50 @@ const DAY_PLAN = {
     ['19:00–20:00', 'Свободное время', 'free'],
     ['20:00–22:30', 'Пицца и фильм «Upgraded»', 'play', 'books']],
 
-  // 30.11–6.12 — дочитать фанфик (каждый день 21:45–23:00), книга каждый день по часу, йога пн/ср/пт,
-  // лепка, стикеры по 40 минут, комната, Pinterest, календарь, дашборд фанфиков, конвертер форинтов
+  // 30.11–6.12 — дочитать фанфик (каждый день 21:45–23:00), книга каждый день по часу, йога пн/ср/пт, лепка, стикеры
+  // по 40 минут, комната, Pinterest, календарь, дашборд фанфиков, конвертер форинтов. Без кафе, нетворкинга, кино, массажа.
+  // Будни по одной сетке, чтобы края карточек совпадали: 17:00 · ужин 18:00 · 18:20 (70 мин) · 19:30 книга · 20:30 · 21:00 · 21:45 фанфик
   '2026-11-30': [
     ['07:00–07:40', 'Йога', 'body', 'yoga', {note:'Дома'}],
     ['07:40–08:00', 'Завтрак', 'meal'],
     ['12:00–13:00', 'Обед', 'meal'],
-    ['17:00–17:40', 'Прогулка без цели', 'body', 'walk', {note:'Подкаст в наушниках'}],
-    ['17:40–18:00', 'Ужин', 'meal'],
-    ['18:00–20:00', 'Лепка из глины', 'play', 'diy', {note:'Хобби руками'}],
-    ['20:00–21:00', 'Книга', 'play', 'books'],
+    ['17:00–18:00', 'Книга', 'play', 'books'],
+    ['18:00–18:20', 'Ужин', 'meal'],
+    ['18:20–20:30', 'Лепка из глины', 'play', 'diy', {note:'Хобби руками'}],
+    ['20:30–21:00', 'Прогулка без цели', 'body', 'walk', {note:'Подкаст в наушниках'}],
     ['21:00–21:45', 'Дневник', 'play', 'journal'],
     ['21:45–23:00', 'Фанфик недели', 'play', 'fanfic', {ff:1, note:'Дочитать'}]],
   '2026-12-01': [
     ['07:00–07:20', 'Завтрак', 'meal'],
     ['07:20–08:00', 'Статья за кофе', 'brain', 'articles', {note:'Интересное, а не лента'}],
     ['12:00–13:00', 'Обед', 'meal'],
-    ['17:00–17:45', 'Прогулка без цели', 'body', 'walk', {note:'Музыка в наушниках'}],
-    ['17:45–18:05', 'Ужин', 'meal'],
-    ['18:05–19:15', 'Музыкальная индустрия', 'brain', 'industry', {mb:1}],
-    ['19:15–20:00', 'Новая музыка', 'brain', 'newmusic', {note:'3 маленьких артиста и 1 легенда'}],
-    ['20:00–21:00', 'Книга', 'play', 'books'],
+    ['17:00–18:00', 'Прогулка без цели', 'body', 'walk', {note:'Музыка в наушниках'}],
+    ['18:00–18:20', 'Ужин', 'meal'],
+    ['18:20–19:30', 'Музыкальная индустрия', 'brain', 'industry', {mb:1}],
+    ['19:30–20:30', 'Книга', 'play', 'books'],
+    ['20:30–21:00', 'Новая музыка', 'brain', 'newmusic', {note:'3 маленьких артиста и 1 легенда'}],
     ['21:00–21:45', 'Почистить Pinterest', 'play', 'vibe'],
     ['21:45–23:00', 'Фанфик недели', 'play', 'fanfic', {ff:1, note:'Дочитать'}]],
   '2026-12-02': [
     ['07:00–07:40', 'Йога', 'body', 'yoga', {note:'Дома'}],
     ['07:40–08:00', 'Завтрак', 'meal'],
     ['12:00–13:00', 'Обед', 'meal'],
-    ['17:00–18:30', 'Новое кафе в Будапеште', 'play', 'budapest', {note:'Место, которое покажешь гостям'}],
-    ['18:30–18:50', 'Ужин', 'meal'],
-    ['18:50–19:35', 'Саморазвитие', 'brain', 'learn', {topic:1}],
-    ['19:35–20:35', 'Книга', 'play', 'books'],
-    ['20:35–21:15', 'Стикеры', 'play', 'diy', {note:'40 минут за раз'}],
-    ['21:15–21:45', 'Судоку', 'play', 'puzzles', {note:'Одна головоломка'}],
+    ['17:00–18:00', 'Новый район', 'play', 'budapest', {note:'Прогулка: запомнить места, которые покажешь гостям'}],
+    ['18:00–18:20', 'Ужин', 'meal'],
+    ['18:20–19:30', 'Саморазвитие', 'brain', 'learn', {topic:1}],
+    ['19:30–20:30', 'Книга', 'play', 'books'],
+    ['20:30–21:00', 'Судоку', 'play', 'puzzles', {note:'Одна головоломка'}],
+    ['21:00–21:45', 'Стикеры', 'play', 'diy', {note:'40 минут за раз'}],
     ['21:45–23:00', 'Фанфик недели', 'play', 'fanfic', {ff:1, note:'Дочитать'}]],
   '2026-12-03': [
     ['07:00–07:20', 'Завтрак', 'meal'],
-    ['07:20–08:00', 'Критическое мышление', 'brain', 'critical', {note:'Разобрать один аргумент из новостей'}],
+    ['07:20–08:00', 'Статья за кофе', 'brain', 'articles', {note:'Интересное, а не лента'}],
     ['12:00–13:00', 'Обед', 'meal'],
-    ['17:00–18:00', 'Книга', 'play', 'books'],
+    ['17:00–18:00', 'Прогулка без цели', 'body', 'walk', {note:'Подкаст в наушниках'}],
     ['18:00–18:20', 'Ужин', 'meal'],
-    ['18:20–20:30', 'Нетворкинг', 'people', 'network', {note:'Митап, новые знакомства'}],
-    ['20:30–21:00', 'Прогулка домой', 'body', 'walk', {note:'Подкаст в наушниках'}],
+    ['18:20–19:30', 'Критическое мышление', 'brain', 'critical', {note:'Разобрать один аргумент из новостей'}],
+    ['19:30–20:30', 'Книга', 'play', 'books'],
+    ['20:30–21:00', 'Английский сам', 'brain', 'english', {note:'Подкаст на английском'}],
     ['21:00–21:45', 'Дневник', 'play', 'journal'],
     ['21:45–23:00', 'Фанфик недели', 'play', 'fanfic', {ff:1, note:'Дочитать'}]],
   '2026-12-04': [
@@ -1279,38 +1291,36 @@ const DAY_PLAN = {
     ['12:00–13:00', 'Обед', 'meal'],
     ['17:00–18:00', 'Книга', 'play', 'books'],
     ['18:00–18:20', 'Ужин', 'meal'],
-    ['18:20–20:30', 'Кино', 'play', 'culture', {note:'Премьера недели'}],
-    ['20:30–21:00', 'Прогулка домой', 'body', 'walk', {note:'Подкаст в наушниках'}],
+    ['18:20–20:30', 'Фильм дома', 'play', 'books', {note:'Из своего списка фильмов'}],
+    ['20:30–21:00', 'Прогулка у Дуная', 'body', 'walk'],
     ['21:00–21:45', 'Стикеры', 'play', 'diy', {note:'40 минут за раз'}],
     ['21:45–23:00', 'Фанфик недели', 'play', 'fanfic', {ff:1, note:'Дочитать'}]],
   '2026-12-05': [
-    ['09:00–09:20', 'Завтрак', 'meal'],
-    ['09:20–10:00', 'Журнал за кофе', 'brain', 'articles', {note:'Длинная статья, а не лента'}],
-    ['10:00–11:00', 'Английский', 'brain', 'english', {note:'Занятие с преподавателем'}],
-    ['11:00–12:00', 'Дашборд с фанфиками', 'play', 'vibe', {note:'Доработать'}],
-    ['12:00–12:20', 'Обед', 'meal'],
-    ['12:20–15:00', 'Будапешт для гостей', 'play', 'budapest', {note:'Место, которое покажешь друзьям. Кроме парламента'}],
-    ['15:00–17:00', 'Работа над календарём', 'play', 'vibe'],
-    ['17:00–18:00', 'Книга', 'play', 'books'],
-    ['18:00–18:20', 'Ужин', 'meal'],
-    ['18:20–19:20', 'Комната: табличка', 'play', 'room'],
-    ['19:20–21:00', 'Фильм дома', 'play', 'books'],
-    ['21:00–21:45', 'Дневник', 'play', 'journal'],
+    ['10:00–10:20', 'Завтрак', 'meal'],
+    ['10:20–12:00', 'Свободное время', 'free', '', {note:'Утро без дел'}],
+    ['12:00–13:00', 'Английский', 'brain', 'english', {note:'Занятие с преподавателем'}],
+    ['13:00–13:20', 'Обед', 'meal'],
+    ['13:20–15:30', 'Будапешт для гостей', 'play', 'budapest', {note:'Место, которое покажешь друзьям. Кроме парламента'}],
+    ['15:30–16:30', 'Книга', 'play', 'books'],
+    ['16:30–17:30', 'Дашборд с фанфиками', 'play', 'vibe', {note:'Доработать'}],
+    ['17:30–18:30', 'Комната: табличка', 'play', 'room'],
+    ['18:30–18:50', 'Ужин', 'meal'],
+    ['18:50–20:50', 'Работа над календарём', 'play', 'vibe'],
+    ['20:50–21:45', 'Дневник', 'play', 'journal'],
     ['21:45–23:00', 'Фанфик недели', 'play', 'fanfic', {ff:1, note:'Дочитать'}]],
   '2026-12-06': [
-    ['09:00–09:20', 'Завтрак', 'meal'],
-    ['09:20–12:00', 'Margaret Island', 'body', 'walk', {note:'Длинная прогулка'}],
-    ['12:00–12:20', 'Обед', 'meal'],
-    ['12:20–13:20', 'Конвертер форинтов', 'play', 'vibe', {note:'Навайбкодить: форинты в гривны и евро'}],
-    ['13:20–14:20', 'Пост в ТГ-канал', 'play', 'tg', {note:'Отзыв на книгу недели'}],
-    ['14:20–15:20', 'Книга', 'play', 'books'],
-    ['15:20–16:00', 'Стикеры', 'play', 'diy', {note:'40 минут за раз'}],
-    ['16:00–17:00', 'Массаж', 'body', 'massage'],
-    ['17:00–18:00', 'Комната: большой плакат', 'play', 'room'],
-    ['18:00–18:20', 'Ужин', 'meal'],
-    ['18:20–19:20', 'Документалка', 'brain', 'docs', {note:'По теме недели'}],
-    ['19:20–21:00', 'Свободное время', 'free', '', {note:'Без плана'}],
-    ['21:00–21:45', 'Дневник', 'play', 'journal'],
+    ['10:00–10:20', 'Завтрак', 'meal'],
+    ['10:20–12:00', 'Свободное время', 'free', '', {note:'Утро без дел'}],
+    ['12:00–14:00', 'Margaret Island', 'body', 'walk', {note:'Длинная прогулка'}],
+    ['14:00–14:20', 'Обед', 'meal'],
+    ['14:20–15:20', 'Конвертер форинтов', 'play', 'vibe', {note:'Навайбкодить: форинты в гривны и евро'}],
+    ['15:20–16:20', 'Книга', 'play', 'books'],
+    ['16:20–17:00', 'Стикеры', 'play', 'diy', {note:'40 минут за раз'}],
+    ['17:00–18:30', 'Комната: большой плакат', 'play', 'room'],
+    ['18:30–18:50', 'Ужин', 'meal'],
+    ['18:50–19:50', 'Пост в ТГ-канал', 'play', 'tg', {note:'Отзыв на книгу недели'}],
+    ['19:50–20:50', 'Документалка', 'brain', 'docs', {note:'По теме недели'}],
+    ['20:50–21:45', 'Дневник', 'play', 'journal', {note:'Итоги недели'}],
     ['21:45–23:00', 'Фанфик недели', 'play', 'fanfic', {ff:1, note:'Дочитать'}]]
 };
 for (const [date, list] of Object.entries(DAY_PLAN)) for (const [t, title, dir, item, x] of list)
@@ -1318,6 +1328,7 @@ for (const [date, list] of Object.entries(DAY_PLAN)) for (const [t, title, dir, 
 function occurs(e, mon){
   const date = addDays(mon, e.d);
   if (e.on) return iso(date) === e.on;
+  if (e.off) return false;   // off — дело убрано из календаря (из сфер не удаляется), вместо него встаёт дело-замена
   if (DAY_PLAN[iso(date)] || (DAY_SKIP[iso(date)] || []).includes(e.id)) return false;
   if (e.from && iso(date) < e.from) return false;
   const f = e.freq || 'w'; if (f === 'w') return true;
@@ -1455,13 +1466,15 @@ function card(ev, wk, w, mon, wide, pos){
   let tag = ev.tag || '', note = ev.note || '';
   if (ev.mb){ const i = mbIdx(mon); tag = `Неделя ${i+1} из 4`; note = `${MB[i][0]}: ${MB[i][1]}`; }
   if (ev.topic){ tag = 'Тема недели'; note = TOPICS[topicIdx(mon)]; }
-  if (ev.item === 'fanfic' && ev.ff === 1) note = D(wk).ffTitle || ev.note || 'Выбери фанфик на неделю';
+  if (ev.item === 'fanfic' && ev.ff === 1) note = ffTitleOf(mon) || ev.note || 'Выбери фанфик на неделю';
   if (ev.hobby){ const hb = HOBBIES.find(x => x.k === D('plan').hobby); note = hb ? hb.t : 'Хобби месяца ещё не выбрано'; }
   const t = esc(ev.title), ids = `data-id="${ev.id}" data-wk="${wk}"`;
-  // в календаре-шкале размер карточки = длительность: xs — строка, s — название и время, m — полная карточка
-  const sz = pos ? (pos.h < 42 ? 'xs' : pos.h < 88 ? 's' : 'm') : '';
-  const small = sz === 'xs' || sz === 's';
-  const cls = ['ev', ev.dir === 'free' ? 'is-fill fill-lilac' : isOut(ev) ? `is-fill fill-${sp.hue}` : '', done ? 'is-done' : '', wide ? 'ev--wide' : '', sz ? 'ev--' + sz : '', now ? 'is-now' : ''].join(' ');
+  // в календаре-шкале размер карточки = длительность: xs — строка, s — название и время, m — полная карточка.
+  // Пороги с запасом, чтобы текст всегда помещался: в s название до двух строк (время — если есть место),
+  // в m значки мельче, пока карточка ниже 120 px; заметка — только в высокой карточке
+  const sz = pos ? (pos.h < 40 ? 'xs' : pos.h < 80 ? 's' : 'm') : '';
+  const small = sz === 'xs' || sz === 's' || (sz === 'm' && pos.h < 120);
+  const cls = ['ev', ev.dir === 'free' ? 'is-fill fill-lilac' : isOut(ev) ? `is-fill fill-${sp.hue}` : '', done ? 'is-done' : '', wide ? 'ev--wide' : '', sz ? 'ev--' + sz : '', sz === 's' && pos.h < 62 ? 'ev--notime' : '', now ? 'is-now' : ''].join(' ');
   const ic = `<span class="chip-ic${small ? ' sm' : ''} hue-${sp.hue}" title="${esc(sp.name)}">${icon(sp.icon)}</span>`;
   const chk = !isTask(ev) ? '' : `<button class="ev-check${small ? ' sm' : ''}" data-act="ev" ${ids} aria-pressed="${done}" aria-label="${done ? 'Снять отметку' : 'Отметить как сделанное'}: ${t}">${icon('check')}</button>`;
   const ttl = `<h3 class="ev-title"><button data-act="edit" ${ids} aria-label="Изменить: ${t}">${t}</button></h3>`;
@@ -1469,7 +1482,7 @@ function card(ev, wk, w, mon, wide, pos){
   const attrs = `class="${cls}" data-act="edit" ${ids}${pos ? ` style="${pos.style}" title="${t} · ${ev.t}"` : ''}`;
   if (sz === 'xs') return `<article ${attrs}><div class="ev-row">${ic}${ttl}<span class="ev-time-in">${ev.t.split('–')[0]}</span>${chk}</div></article>`;
   if (sz === 's') return `<article ${attrs}><div class="ev-row">${ic}${ttl}${chk}</div>${time}</article>`;
-  const roomy = !pos || pos.h >= 125, roomier = !pos || pos.h >= 160;
+  const roomy = !pos || pos.h >= 140, roomier = !pos || pos.h >= 175;
   return `<article ${attrs}>
     <div class="ev-top">${ic}${chk}</div>
     ${tag && roomier ? `<span class="ev-tag">${esc(tag)}</span>` : ''}
@@ -1504,19 +1517,19 @@ function neglectHtml(limit){
    Будни: утро и вечер на честной шкале, работа сжата в две тонкие полосы вокруг обеда (как раньше).
    Выходные: весь день 07:00–22:30 на ровной шкале (в процентах высоты колонки). */
 const WD_BASE = [[420, 480, 135], [480, 720, 0], [720, 780, 30], [780, 1020, 0], [1020, 1350, 495]]; // [с, до, высота px]; 0 — сжатая работа
-// Если в рабочее время стоит дело (прогулка в перерыве), это время идёт на обычной шкале 1.5 px/мин,
-// остальная работа сжата: 40 px на 4 часа, кусок не тоньше 30 px. Шкала общая для всех будней недели.
+// Работа всегда маленькая (решение Анны): 40 px на 4 часа. Если в рабочее время стоит дело (прогулка в перерыве),
+// оно получает тонкую строку 30 px, а куски работы вокруг — не тоньше 30 px, чтобы читалась подпись. Шкала общая для будней недели.
 function wdScale(evs){
-  const open = evs.filter(e => e.d < 5 && e.dir !== 'meal' && e.dir !== 'work').map(evRange)
-    .filter(([a, b]) => b > WORK_FROM && a < WORK_TO).map(([a, b]) => [Math.max(a, WORK_FROM), Math.min(b, WORK_TO)])
-    .sort((x, y) => x[0] - y[0]).reduce((acc, iv) => { const l = acc[acc.length - 1]; if (l && iv[0] <= l[1]) l[1] = Math.max(l[1], iv[1]); else acc.push(iv.slice()); return acc; }, []);
+  const ivs = evs.filter(e => e.d < 5 && e.dir !== 'meal' && e.dir !== 'work').map(evRange).filter(([a, b]) => b > WORK_FROM && a < WORK_TO);
   const segs = [];
   for (const [a, b, hh] of WD_BASE){
     if (hh){ segs.push([a, b, hh]); continue; }
-    let cur = a;
-    const part = (s, t, o) => segs.push(o ? [s, t, (t - s) * 1.5] : [s, t, Math.max(Math.round((t - s) / 6), 30), 1]);
-    for (const [x, y] of open){ if (y <= a || x >= b) continue; const s = Math.max(x, a), t = Math.min(y, b); if (s > cur) part(cur, s, 0); part(s, t, 1); cur = t; }
-    if (cur < b) part(cur, b, 0);
+    const cuts = [...new Set([a, b, ...ivs.flat().filter(m => m > a && m < b)])].sort((x, y) => x - y);
+    for (let i = 0; i < cuts.length - 1; i++){
+      const s0 = cuts[i], t = cuts[i + 1], len = t - s0;
+      const busy = ivs.some(([x, y]) => x < t && y > s0);
+      segs.push([s0, t, busy ? 30 : len >= 30 ? Math.max(Math.round(len / 6), 30) : Math.max(Math.round(len / 6), 2), 1]);
+    }
   }
   return segs;
 }
@@ -1530,9 +1543,12 @@ function yWD(m){
 let WD_H = yWD(DAY_TO);
 const WE_PX = 1.5;                                               // выходной на телефоне: 1.5 px/мин
 function setWD(evs){ WD_SEGS = wdScale(evs); WD_H = yWD(DAY_TO); }
-const pWE = m => +((clampDay(m) - DAY_FROM) / (DAY_TO - DAY_FROM) * 100).toFixed(3);
+// выходные: утро до подъёма (07:00–10:00) — узкая полоса 7% высоты, остальное — день с 10:00 до 22:30
+const WE_REST = 7;
+const pWE = m => { m = clampDay(m); const r = m <= WKND_FROM ? (m - DAY_FROM) / (WKND_FROM - DAY_FROM) * WE_REST : WE_REST + (m - WKND_FROM) / (DAY_TO - WKND_FROM) * (100 - WE_REST); return +r.toFixed(3); };
+const WE_HOURS = [7, ...[...Array(13)].map((_, i) => 10 + i)];   // подписи часов в выходные: 07:00 и с 10:00
 // часы внутри сжатой работы не подписываем (обычно 9–11 и 14–16)
-const wdTicks = () => [...Array(16)].map((_, i) => 7 + i).filter(hr => !WD_SEGS.some(([a, b, , c]) => c && hr * 60 > a && hr * 60 < b));
+const wdTicks = () => [...Array(16)].map((_, i) => 7 + i).filter(hr => !WD_SEGS.some(([a, b, , c]) => c && hr * 60 > a && hr * 60 < b));   // внутри работы — только границы
 function lanesOf(items){             // если дела пересекаются — ставим их рядом
   const res = new Map(); let group = [], groupEnd = -1;
   const flush = () => {
@@ -1555,7 +1571,7 @@ function block(ev, wk, w, mon, lay){
   let style, h;
   if (we){                           // выходные: в процентах; размер карточки — по меньшей (компьютерной) высоте
     style = `top:${pWE(a)}%;height:calc(${(pWE(b) - pWE(a)).toFixed(3)}% - ${ev.dir === 'meal' ? 1 : 3}px);${horiz}`;
-    h = (clampDay(b) - clampDay(a)) * WD_H / (DAY_TO - DAY_FROM);
+    h = (pWE(b) - pWE(a)) / 100 * WD_H;
   } else {
     const top = yWD(a); h = Math.max(yWD(b) - top, 22);
     style = `top:${top}px;height:${h - 3}px;${horiz}`;
@@ -1574,7 +1590,7 @@ function vWeek(){
   const ffw = isFF(mon);
   let nextFF = null; for (let i = 1; i <= 8 && !nextFF; i++){ const m2 = addDays(mon, 7 * i); if (isFF(m2)) nextFF = m2; }
   let h = `<div class="ffbar${ffw ? ' on' : ''}"><span class="chip-ic hue-pink">${icon('book')}</span>
-    ${ffw ? `<b>Фанфик-неделя</b><input id="ff-title" class="ff-input" data-wk="${wk}" placeholder="Какой фанфик читаешь?" value="${esc(w.ffTitle || '')}" autocomplete="off" aria-label="Фанфик недели">`
+    ${ffw ? `<b>Фанфик-неделя</b><input id="ff-title" class="ff-input" data-wk="${wk}" placeholder="Какой фанфик читаешь?" value="${esc(ffTitleOf(mon))}" autocomplete="off" aria-label="Фанфик недели">`
           : `<span><b>Без фанфика.</b> Следующая фанфик-неделя: ${nextFF ? rangeLabel(nextFF) : 'не запланирована'}</span>`}
     <button class="mini" data-act="ff-toggle" data-wk="${wk}">${ffw ? 'Сделать обычной' : 'Сделать фанфик-неделей'}</button></div>`;
   h += '<div class="daypills">';
@@ -1593,16 +1609,21 @@ function vWeek(){
   // шкала будней и шкала выходных (вторая видна на телефоне, когда выбран выходной)
   const nowWE = isCur && tIdx >= 5;
   h += `<div class="tg-axis wd" style="height:${WD_H}px">${WD_TICKS.map(hr => `<span style="top:${yWD(hr * 60)}px">${pad(hr)}:00</span>`).join('')}${showNow && !nowWE ? `<span class="now-pill" style="top:${yWD(nowM)}px">${hm(nowM)}</span>` : ''}</div>`;
-  h += `<div class="tg-axis we">${[...Array(16)].map((_, i) => `<span style="top:${pWE((7 + i) * 60)}%">${pad(7 + i)}:00</span>`).join('')}${showNow && nowWE ? `<span class="now-pill" style="top:${pWE(nowM)}%">${hm(nowM)}</span>` : ''}</div>`;
+  h += `<div class="tg-axis we">${WE_HOURS.map(hr => `<span style="top:${pWE(hr * 60)}%">${pad(hr)}:00</span>`).join('')}${showNow && nowWE ? `<span class="now-pill" style="top:${pWE(nowM)}%">${hm(nowM)}</span>` : ''}</div>`;
   for (let d = 0; d < 7; d++){
     const we = d >= 5;
     const items = evs.filter(e => e.d === d && evRange(e)[1] > DAY_FROM && evRange(e)[0] < DAY_TO);
     const lay = lanesOf(items);
     let inner = we
-      ? [...Array(16)].map((_, i) => `<i class="hl" style="top:${pWE((7 + i) * 60)}%"></i>`).join('') +
-        `<div class="bg-rest" style="top:0;height:calc(${pWE(Math.max(WKND_FROM, ...items.map(e => evRange(e)[0])))}% - 3px)">${icon('sun')}<span>Утро без будильника</span></div>`
+      ? WE_HOURS.map(hr => `<i class="hl" style="top:${pWE(hr * 60)}%"></i>`).join('') +
+        `<div class="bg-rest" style="top:0;height:calc(${pWE(Math.max(WKND_FROM, Math.min(DAY_TO, ...items.map(e => evRange(e)[0]))))}% - 3px)">${icon('sun')}<span>Утро без будильника</span></div>`
       : WD_TICKS.map(hr => `<i class="hl" style="top:${yWD(hr * 60)}px"></i>`).join('') +
-        workBlocks(evs.filter(e => e.d === d)).map(([a, b]) => `<div class="bg-work" style="top:${yWD(a)}px;height:${yWD(b) - yWD(a) - 3}px">${icon('laptop')}<span>Work · ${hm(a)}–${hm(b)}</span></div>`).join('');
+        workBlocks(evs.filter(e => e.d === d)).map(([a, b]) => {
+          // полоса тянется к концу предыдущего дела (переход до 30 мин), чтобы между ними не было пустого места
+          const pe = Math.max(0, ...evs.filter(e => e.d === d && evRange(e)[1] <= a && a - evRange(e)[1] < 30).map(e => evRange(e)[1]));
+          const top = yWD(pe || a);
+          return `<div class="bg-work" style="top:${top}px;height:${yWD(b) - top - 3}px">${icon('laptop')}<span>Work · ${hm(a)}–${hm(b)}</span></div>`;
+        }).join('');
     inner += items.map(e => block(e, wk, w, mon, lay)).join('');
     if (showNow) inner += `<i class="now-line${d === tIdx ? ' is-today' : ''}" style="top:${we ? pWE(nowM) + '%' : yWD(nowM) + 'px'}"></i>`;
     h += `<div class="wk-cell tg-col${we ? ' we' : ''} ${d===sel ? 'is-sel' : ''}"${we ? '' : ` style="height:${WD_H}px"`}>${inner}</div>`;
