@@ -216,13 +216,17 @@ h1{margin:0;font-size:clamp(30px,3.6vw,46px);font-weight:500;letter-spacing:-.04
 .tg-col .ev,.tg-col .meal--blk{position:absolute;z-index:1}
 .tg-col .ev{padding:8px 9px;gap:2px;border-radius:12px;overflow:hidden}
 .tg-col .ev.ev--s,.tg-col .ev.ev--xs{padding:5px 8px;border-radius:10px;justify-content:center}
-.tg-col .ev.ev--s{justify-content:flex-start;padding-top:7px}
+.tg-col .ev.ev--s{justify-content:flex-start;padding:6px 8px 5px;gap:3px}
+.tg-col .ev.ev--s1{padding:4px 8px;gap:2px}
+.tg-col .ev--s > .ev-title{font-size:12.5px;line-height:1.25}
+.tg-col .ev--s > .ev-title button{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tg-col .ev--s1 > .ev-title button{-webkit-line-clamp:1}
+.ev-meta{display:flex;align-items:center;gap:5px;min-width:0}
+.ev-meta .ev-time{flex:1;min-width:0;margin:0;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ev-meta .chip-ic.sm,.ev-meta .ev-check.sm{width:16px;height:16px}
 .ev-row{display:flex;align-items:center;gap:6px;min-width:0}
 .ev-row .ev-title{flex:1;min-width:0;font-size:12.5px;white-space:nowrap;overflow:hidden}
 .ev-row .ev-title button{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ev--s .ev-row{align-items:flex-start}
-.ev--s .ev-row .ev-title button{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-.ev--notime .ev-time{display:none}
 .tg-col .ev--xs .ev-time-in{display:none}   /* узкие колонки на компьютере: название важнее, время — при наведении */
 .tg-col .ev-title{overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto}
 .tg-col .ev--m .ev-title button,.tg-col .ev--m .ev-note{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -559,7 +563,6 @@ h1{margin:0;font-size:clamp(30px,3.6vw,46px);font-weight:500;letter-spacing:-.04
   .ev-note,.ev-time{font-size:12.5px}
   .meal{font-size:13px;padding:9px 14px}
   .tg-col .ev--xs .ev-time-in{display:inline}
-  .tg-col.we .ev--notime .ev-time{display:block}   /* на телефоне выходной выше, время помещается */
 }
 @media (max-width:700px){
   .grid2,.grid3,.two{grid-template-columns:minmax(0,1fr)}
@@ -1261,8 +1264,7 @@ const DAY_PLAN = {
     ['18:00–18:20', 'Ужин', 'meal'],
     ['18:20–19:30', 'Музыкальная индустрия', 'brain', 'industry', {mb:1}],
     ['19:30–20:30', 'Книга', 'play', 'books'],
-    ['20:30–21:00', 'Новая музыка', 'brain', 'newmusic', {note:'3 маленьких артиста и 1 легенда'}],
-    ['21:00–21:45', 'Почистить Pinterest', 'play', 'vibe'],
+    ['20:30–21:45', 'Новая музыка', 'brain', 'newmusic', {note:'3 маленьких артиста и 1 легенда'}],   // минимум 1 час
     ['21:45–23:00', 'Фанфик недели', 'play', 'fanfic', {ff:1, note:'Дочитать'}]],
   '2026-12-02': [
     ['07:00–07:40', 'Йога', 'body', 'yoga', {note:'Дома'}],
@@ -1283,7 +1285,7 @@ const DAY_PLAN = {
     ['18:00–18:20', 'Ужин', 'meal'],
     ['18:20–19:30', 'Критическое мышление', 'brain', 'critical', {note:'Разобрать один аргумент из новостей'}],
     ['19:30–20:30', 'Книга', 'play', 'books'],
-    ['20:30–21:00', 'Английский сам', 'brain', 'english', {note:'Подкаст на английском'}],
+    ['20:30–21:00', 'Почистить Pinterest', 'play', 'vibe'],
     ['21:00–21:45', 'Дневник', 'play', 'journal'],
     ['21:45–23:00', 'Фанфик недели', 'play', 'fanfic', {ff:1, note:'Дочитать'}]],
   '2026-12-04': [
@@ -1471,18 +1473,19 @@ function card(ev, wk, w, mon, wide, pos){
   if (ev.hobby){ const hb = HOBBIES.find(x => x.k === D('plan').hobby); note = hb ? hb.t : 'Хобби месяца ещё не выбрано'; }
   const t = esc(ev.title), ids = `data-id="${ev.id}" data-wk="${wk}"`;
   // в календаре-шкале размер карточки = длительность: xs — строка, s — название и время, m — полная карточка.
-  // Пороги с запасом, чтобы текст всегда помещался: в s название до двух строк (время — если есть место),
+  // Пороги с запасом, чтобы текст всегда помещался: в s название до двух строк и строка со временем,
   // в m значки мельче, пока карточка ниже 120 px; заметка — только в высокой карточке
-  const sz = pos ? (pos.h < 40 ? 'xs' : pos.h < 80 ? 's' : 'm') : '';
+  const sz = pos ? (pos.h < 40 ? 'xs' : pos.h < 100 ? 's' : 'm') : '';
   const small = sz === 'xs' || sz === 's' || (sz === 'm' && pos.h < 120);
-  const cls = ['ev', ev.dir === 'free' ? 'is-fill fill-lilac' : isOut(ev) ? `is-fill fill-${sp.hue}` : '', done ? 'is-done' : '', wide ? 'ev--wide' : '', sz ? 'ev--' + sz : '', sz === 's' && pos.h < 62 ? 'ev--notime' : '', now ? 'is-now' : ''].join(' ');
+  const cls = ['ev', ev.dir === 'free' ? 'is-fill fill-lilac' : isOut(ev) ? `is-fill fill-${sp.hue}` : '', done ? 'is-done' : '', wide ? 'ev--wide' : '', sz ? 'ev--' + sz : '', sz === 's' && pos.h < 64 ? 'ev--s1' : '', now ? 'is-now' : ''].join(' ');
   const ic = `<span class="chip-ic${small ? ' sm' : ''} hue-${sp.hue}" title="${esc(sp.name)}">${icon(sp.icon)}</span>`;
   const chk = !isTask(ev) ? '' : `<button class="ev-check${small ? ' sm' : ''}" data-act="ev" ${ids} aria-pressed="${done}" aria-label="${done ? 'Снять отметку' : 'Отметить как сделанное'}: ${t}">${icon('check')}</button>`;
   const ttl = `<h3 class="ev-title"><button data-act="edit" ${ids} aria-label="Изменить: ${t}">${t}</button></h3>`;
   const time = `<p class="ev-time">${ev.t}${freqText(ev)}</p>`;
   const attrs = `class="${cls}" data-act="edit" ${ids}${pos ? ` style="${pos.style}" title="${t} · ${ev.t}"` : ''}`;
   if (sz === 'xs') return `<article ${attrs}><div class="ev-row">${ic}${ttl}<span class="ev-time-in">${ev.t.split('–')[0]}</span>${chk}</div></article>`;
-  if (sz === 's') return `<article ${attrs}><div class="ev-row">${ic}${ttl}${chk}</div>${time}</article>`;
+  // s: название во всю ширину (до 2 строк, в короткой — 1), внизу значок, время и кружок — время видно всегда
+  if (sz === 's') return `<article ${attrs}>${ttl}<div class="ev-meta">${ic}${time}${chk}</div></article>`;
   const roomy = !pos || pos.h >= 140, roomier = !pos || pos.h >= 175;
   return `<article ${attrs}>
     <div class="ev-top">${ic}${chk}</div>
